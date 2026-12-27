@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
-import { WalletConnect } from "@/components/WalletConnect";
+import { Navbar } from "@/components/Navbar";
 import { fetchGraphQL } from "@/lib/graphqlClient";
 
 interface Order {
@@ -64,7 +64,15 @@ const STATUS_COLORS: Record<string, string> = {
   RESOLVED: "badge-resolved",
 };
 
-const ALL_STATUSES = ["ALL", "PENDING", "FUNDED", "FULFILLED", "RELEASED", "DISPUTED", "RESOLVED"];
+const ALL_STATUSES = [
+  "ALL",
+  "PENDING",
+  "FUNDED",
+  "FULFILLED",
+  "RELEASED",
+  "DISPUTED",
+  "RESOLVED",
+];
 
 export default function OrdersPage() {
   const [orders, setOrders] = useState<Order[]>([]);
@@ -108,32 +116,20 @@ export default function OrdersPage() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-950">
-      <nav className="border-b border-slate-800 px-6 py-4">
-        <div className="max-w-7xl mx-auto flex items-center justify-between">
-          <div className="flex items-center gap-6">
-            <Link href="/" className="flex items-center gap-3">
-              <div className="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center">
-                <span className="text-white font-bold text-sm">C</span>
-              </div>
-              <span className="text-white font-bold">Calebsons Escrow</span>
-            </Link>
-            <div className="hidden md:flex gap-4">
-              <Link href="/dashboard" className="text-slate-400 hover:text-white text-sm transition-colors">Dashboard</Link>
-              <Link href="/orders" className="text-blue-400 font-medium text-sm">Orders</Link>
-            </div>
-          </div>
-          <WalletConnect />
-        </div>
-      </nav>
+    <div className="min-h-screen">
+      <Navbar />
 
-      <main className="max-w-7xl mx-auto px-6 py-8">
-        <div className="flex items-center justify-between mb-6">
+      <main className="max-w-7xl mx-auto px-6 py-10">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
           <div>
-            <h1 className="text-3xl font-bold text-white">Orders</h1>
-            <p className="text-slate-400 mt-1">Manage your escrow agreements</p>
+            <h1 className="text-3xl font-bold tracking-tight text-slate-900 dark:text-white">
+              Orders
+            </h1>
+            <p className="text-slate-500 dark:text-slate-400 mt-1 text-sm">
+              Manage and track your on-chain escrow agreements
+            </p>
           </div>
-          <button onClick={() => setShowCreateModal(true)} className="btn-primary">
+          <button onClick={() => setShowCreateModal(true)} className="btn-primary text-sm">
             + New Order
           </button>
         </div>
@@ -144,10 +140,10 @@ export default function OrdersPage() {
             <button
               key={s}
               onClick={() => setStatusFilter(s)}
-              className={`px-3 py-1.5 rounded-lg text-sm font-medium whitespace-nowrap transition-colors ${
+              className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold tracking-wide whitespace-nowrap transition-colors cursor-pointer ${
                 statusFilter === s
-                  ? "bg-blue-600 text-white"
-                  : "bg-slate-700 text-slate-300 hover:bg-slate-600"
+                  ? "bg-iris-600 dark:bg-iris-500 text-white shadow-sm shadow-iris-600/20"
+                  : "bg-white dark:bg-white/5 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-white/10 hover:bg-iris-50 dark:hover:bg-white/10"
               }`}
             >
               {s}
@@ -156,16 +152,26 @@ export default function OrdersPage() {
         </div>
 
         <div className="card">
-          {loading && <div className="text-center py-8 text-slate-400">Loading...</div>}
-          {error && <div className="text-center py-8 text-red-400">Error: {error}</div>}
+          {loading && (
+            <div className="text-center py-10 text-slate-500 dark:text-slate-400 text-sm">
+              Loading...
+            </div>
+          )}
+          {error && (
+            <div className="text-center py-10 text-red-600 dark:text-red-400 text-sm">
+              Error: {error}
+            </div>
+          )}
           {!loading && !error && orders.length === 0 && (
-            <div className="text-center py-8 text-slate-400">No orders found.</div>
+            <div className="text-center py-10 text-slate-500 dark:text-slate-400 text-sm">
+              No orders found.
+            </div>
           )}
           {!loading && orders.length > 0 && (
-            <div className="overflow-x-auto">
+            <div className="overflow-x-auto -mx-6 px-6">
               <table className="w-full">
                 <thead>
-                  <tr className="border-b border-slate-700">
+                  <tr className="border-b border-slate-200 dark:border-white/10">
                     <th className="table-header">Order #</th>
                     <th className="table-header">Buyer</th>
                     <th className="table-header">Seller</th>
@@ -177,21 +183,37 @@ export default function OrdersPage() {
                 </thead>
                 <tbody>
                   {orders.map((order) => (
-                    <tr key={order.id} className="border-b border-slate-700/50 hover:bg-slate-700/20">
+                    <tr
+                      key={order.id}
+                      className="border-b border-slate-100 dark:border-white/5 hover:bg-iris-50/40 dark:hover:bg-white/[0.03] transition-colors"
+                    >
                       <td className="table-cell">
-                        <span className="font-mono text-blue-400">#{order.onChainId}</span>
+                        <span className="font-mono font-semibold text-iris-600 dark:text-iris-400">
+                          #{order.onChainId}
+                        </span>
                       </td>
-                      <td className="table-cell font-mono text-xs">{order.buyer.slice(0, 12)}…</td>
-                      <td className="table-cell font-mono text-xs">{order.seller.slice(0, 12)}…</td>
-                      <td className="table-cell font-mono">{order.amount} ETH</td>
+                      <td className="table-cell font-mono text-xs">
+                        {order.buyer.slice(0, 12)}…
+                      </td>
+                      <td className="table-cell font-mono text-xs">
+                        {order.seller.slice(0, 12)}…
+                      </td>
+                      <td className="table-cell font-mono font-medium">
+                        {order.amount} ETH
+                      </td>
                       <td className="table-cell">
-                        <span className={STATUS_COLORS[order.status] || "badge"}>{order.status}</span>
+                        <span className={STATUS_COLORS[order.status] || "badge"}>
+                          {order.status}
+                        </span>
                       </td>
-                      <td className="table-cell text-slate-500">
+                      <td className="table-cell text-slate-500 dark:text-slate-400">
                         {new Date(order.createdAt).toLocaleDateString()}
                       </td>
                       <td className="table-cell">
-                        <Link href={`/orders/${order.id}`} className="text-blue-400 hover:underline text-sm">
+                        <Link
+                          href={`/orders/${order.id}`}
+                          className="text-iris-600 dark:text-iris-400 hover:underline text-sm font-medium"
+                        >
                           View →
                         </Link>
                       </td>
@@ -206,35 +228,46 @@ export default function OrdersPage() {
 
       {/* Create Order Modal */}
       {showCreateModal && (
-        <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-50 px-4">
-          <div className="card w-full max-w-md">
-            <h2 className="text-xl font-bold text-white mb-6">Create New Order</h2>
+        <div className="fixed inset-0 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center z-50 px-4">
+          <div className="card w-full max-w-md shadow-2xl">
+            <h2 className="text-xl font-bold text-slate-900 dark:text-white mb-1">
+              Create New Order
+            </h2>
+            <p className="text-xs text-slate-500 dark:text-slate-400 mb-6">
+              Register a new escrow agreement between buyer and seller
+            </p>
             <div className="space-y-4">
               <div>
-                <label className="block text-sm text-slate-400 mb-1">Buyer Address</label>
+                <label className="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
+                  Buyer Address
+                </label>
                 <input
                   type="text"
-                  className="input-field"
+                  className="input-field font-mono text-sm"
                   placeholder="0x..."
                   value={form.buyer}
                   onChange={(e) => setForm({ ...form, buyer: e.target.value })}
                 />
               </div>
               <div>
-                <label className="block text-sm text-slate-400 mb-1">Seller Address</label>
+                <label className="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
+                  Seller Address
+                </label>
                 <input
                   type="text"
-                  className="input-field"
+                  className="input-field font-mono text-sm"
                   placeholder="0x..."
                   value={form.seller}
                   onChange={(e) => setForm({ ...form, seller: e.target.value })}
                 />
               </div>
               <div>
-                <label className="block text-sm text-slate-400 mb-1">Amount (ETH)</label>
+                <label className="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
+                  Amount (ETH)
+                </label>
                 <input
                   type="number"
-                  className="input-field"
+                  className="input-field font-mono text-sm"
                   placeholder="0.1"
                   step="0.001"
                   min="0"
@@ -244,10 +277,17 @@ export default function OrdersPage() {
               </div>
             </div>
             <div className="flex gap-3 mt-6">
-              <button onClick={handleCreate} disabled={creating} className="btn-primary flex-1">
+              <button
+                onClick={handleCreate}
+                disabled={creating}
+                className="btn-primary flex-1 text-sm"
+              >
                 {creating ? "Creating..." : "Create Order"}
               </button>
-              <button onClick={() => setShowCreateModal(false)} className="btn-secondary flex-1">
+              <button
+                onClick={() => setShowCreateModal(false)}
+                className="btn-secondary flex-1 text-sm"
+              >
                 Cancel
               </button>
             </div>

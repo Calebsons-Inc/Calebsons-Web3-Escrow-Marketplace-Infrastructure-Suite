@@ -1,6 +1,7 @@
 import type { Config } from "tailwindcss";
 
 const config: Config = {
+  darkMode: "class",
   content: [
     "./pages/**/*.{js,ts,jsx,tsx,mdx}",
     "./components/**/*.{js,ts,jsx,tsx,mdx}",
@@ -9,17 +10,22 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        primary: {
-          50: "#eff6ff",
-          100: "#dbeafe",
-          500: "#3b82f6",
-          600: "#2563eb",
-          700: "#1d4ed8",
-          900: "#1e3a8a",
+        iris: {
+          50: "#f3f3fe",
+          100: "#e8e7fd",
+          200: "#d4d1fb",
+          300: "#b5aef8",
+          400: "#8f82f3",
+          500: "#6e59ec",
+          600: "#5b43de",
+          700: "#4c35c2",
+          800: "#3f2d9d",
+          900: "#35287e",
+          950: "#201755",
         },
         escrow: {
           pending: "#f59e0b",
-          funded: "#3b82f6",
+          funded: "#6e59ec",
           fulfilled: "#8b5cf6",
           released: "#10b981",
           disputed: "#ef4444",
@@ -27,8 +33,8 @@ const config: Config = {
         },
       },
       fontFamily: {
-        sans: ["Inter", "system-ui", "sans-serif"],
-        mono: ["JetBrains Mono", "monospace"],
+        sans: ["var(--font-commissioner)", "system-ui", "sans-serif"],
+        mono: ["ui-monospace", "SFMono-Regular", "Menlo", "Monaco", "Consolas", "monospace"],
       },
     },
   },
